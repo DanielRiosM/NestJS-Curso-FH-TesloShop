@@ -1,0 +1,42 @@
+import { PassportStrategy } from "@nestjs/passport";
+import { User } from "../entities/user.entity";
+import { JwtPayload } from "../interfaces/jwt-payload.interface";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { ConfigService } from "@nestjs/config";
+import { ExtractJwt, Strategy } from "passport-jwt";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
+
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy) {
+
+    constructor(
+        @InjectRepository(User)
+        private readonly userRepository: Repository<User>,
+        configService: ConfigService
+    ) {
+        super({
+            secretOrKey: configService.get('JWT_SECRET')!,
+            jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+        })
+    }
+
+    async validate(payload: JwtPayload): Promise<User> {
+
+        const { id } = payload
+
+        const user = await this.userRepository.findOneBy({ id })
+
+        if (!user)
+            throw new UnauthorizedException('Token not valid')
+
+        if (!user.isActive)
+            throw new UnauthorizedException('User is inactive, talk to the admin')
+
+        return user;
+    }
+
+}
+
+// basandonos con los comentarios que pusimos en el jwt-payload.interface.ts debemos cambiar el email por el id
+//"Lo ideal es firmar el JWT con id en lugar de email, porque si el usuario cambia de correo tu token ya no serviría, mientras que el id es único y persistente."
