@@ -27,3 +27,20 @@ http://localhost:3000/api/seed
 ```
 npm run start:dev
 ```
+
+
+# CLIENT FOR WEBSOCKET LOCAL
+
+1. Please go to this URL: https://github.com/DanielRiosM/front-client-curso-nestJS-Websocket-FH
+
+2. Clone the repository 
+
+3. Run the command :
+```
+npm install
+```
+
+4. Run the command :
+```
+npm run dev
+```
